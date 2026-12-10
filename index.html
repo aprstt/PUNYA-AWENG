@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#100b1d">
+<title>TokSave — Video Tool</title>
+<style>
+:root{color-scheme:dark;--bg:#0c0913;--panel:#171222;--muted:#a79bb8;--accent:#9b5cff;--line:#30243f}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:Inter,system-ui,Arial,sans-serif;background:radial-gradient(circle at 85% 5%,#39205a 0,transparent 30%),linear-gradient(145deg,#0b0811,#160e22);color:#fff;display:flex;justify-content:center;padding:28px 16px}
+.wrap{width:min(760px,100%)}header{display:flex;align-items:center;justify-content:space-between;margin:12px 0 48px}.brand{font-size:22px;font-weight:850;letter-spacing:-.7px}.brand span{color:#b98aff}.pill{border:1px solid #49365e;color:#d7c4f1;border-radius:30px;padding:8px 12px;font-size:12px}
+.hero{text-align:center;margin-bottom:28px}.eyebrow{color:#c49cff;font-size:12px;font-weight:750;letter-spacing:2px;text-transform:uppercase}.hero h1{font-size:clamp(32px,7vw,54px);line-height:1.05;margin:14px 0}.hero p{color:var(--muted);line-height:1.6;max-width:550px;margin:0 auto}
+.card{background:linear-gradient(160deg,#1d152a,#130e1d);border:1px solid var(--line);border-radius:22px;padding:24px;box-shadow:0 24px 80px #0006}
+label{display:block;font-size:13px;color:#e4d9f0;margin-bottom:10px;font-weight:650}.field{display:flex;gap:10px;background:#0e0a16;border:1px solid #3a2b4b;border-radius:14px;padding:8px}.field input{min-width:0;flex:1;background:transparent;border:0;outline:0;color:white;padding:8px;font-size:14px}.field input::placeholder{color:#81758f}
+button{border:0;border-radius:11px;padding:12px 17px;background:linear-gradient(135deg,#b16cff,#7b3fe0);color:white;font-weight:750;cursor:pointer}button:active{transform:scale(.98)}.secondary{background:#2a2038;border:1px solid #463456}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.status{display:none;margin-top:18px;padding:14px;border-radius:12px;background:#21172d;border:1px solid #49365e;color:#e7dafa;font-size:13px;line-height:1.55}.status.show{display:block}.status strong{display:block;margin-bottom:4px}.note{color:#988ba8;font-size:12px;line-height:1.6;margin:18px 2px 0}.features{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}.feature{background:#171120;border:1px solid #2c2139;border-radius:14px;padding:15px}.feature b{display:block;font-size:13px;margin:7px 0}.feature small{color:var(--muted);line-height:1.45}.ico{font-size:20px}
+footer{text-align:center;color:#786c86;font-size:11px;margin:30px 0 12px}
+@media(max-width:560px){.features{grid-template-columns:1fr}.card{padding:18px}.field{flex-direction:column}.field button{width:100%}header{margin-bottom:36px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header><div class="brand">TOK<span>SAVE</span></div><div class="pill">VIDEO TOOLKIT</div></header>
+<section class="hero">
+<div class="eyebrow">Simple • Fast • Clean</div>
+<h1>Video downloader<br><span style="color:#bd91ff">made simple.</span></h1>
+<p>Tempel tautan video untuk memeriksa jenis tautannya. Unduhan langsung tersedia untuk file video yang memang boleh kamu simpan.</p>
+</section>
+<section class="card">
+<label for="url">TAUTAN VIDEO</label>
+<div class="field">
+<input id="url" type="url" placeholder="Tempel link TikTok atau URL file MP4..." autocomplete="url">
+<button id="check">Periksa link</button>
+</div>
+<div class="actions">
+<button class="secondary" id="paste">Tempel</button>
+<button class="secondary" id="clear">Hapus</button>
+</div>
+<div class="status" id="status" role="status" aria-live="polite"></div>
+<p class="note">Catatan: TikTok tidak menyediakan endpoint unduhan publik resmi yang bisa dipakai halaman web sederhana ini. Karena itu, aplikasi ini tidak mengambil video dari server TikTok atau menghapus watermark. Untuk video milikmu/yang kamu punya izin unduh, gunakan URL file MP4 langsung.</p>
+</section>
+<section class="features">
+<div class="feature"><div class="ico">🔗</div><b>Cek tautan</b><small>Mengenali link TikTok dan URL file video.</small></div>
+<div class="feature"><div class="ico">⬇️</div><b>Unduh file langsung</b><small>Menyimpan MP4 yang memang tersedia untuk diunduh.</small></div>
+<div class="feature"><div class="ico">📱</div><b>Mobile friendly</b><small>Tampilan menyesuaikan layar HP dan desktop.</small></div>
+</section>
+<footer>TokSave Starter • Gunakan hanya untuk konten milik sendiri atau yang kamu punya izin untuk simpan.</footer>
+</main>
+<script>
+const input=document.getElementById('url'), statusBox=document.getElementById('status');
+function show(title,msg,link){statusBox.innerHTML='';const strong=document.createElement('strong');strong.textContent=title;const p=document.createElement('div');p.textContent=msg;statusBox.append(strong,p);if(link){const a=document.createElement('a');a.href=link;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Buka tautan video';a.style='display:inline-block;margin-top:10px;color:#cba7ff';statusBox.append(a)}statusBox.classList.add('show')}
+document.getElementById('check').addEventListener('click',()=>{
+ let raw=input.value.trim();if(!raw){show('Link belum diisi','Tempel tautan video terlebih dahulu.');return}
+ let u;try{u=new URL(raw)}catch{show('Format link tidak valid','Pastikan tautan diawali https:// atau http://.');return}
+ if(!['http:','https:'].includes(u.protocol)){show('Protokol tidak didukung','Gunakan tautan http atau https.');return}
+ if(/(^|\.)tiktok\.com$/i.test(u.hostname)||/(^|\.)vm\.tiktok\.com$/i.test(u.hostname)||/(^|\.)vt\.tiktok\.com$/i.test(u.hostname)){
+   show('Ini tautan TikTok','Buka tautan untuk menonton di TikTok. Pengunduhan langsung dari TikTok tidak diaktifkan di starter ini; gunakan fitur resmi TikTok atau file yang kamu punya izin untuk unduh.',u.href);return;
+ }
+ if(/\.(mp4|webm|mov)(\?|$)/i.test(u.pathname+u.search)){
+   const a=document.createElement('a');a.href=u.href;a.download='video';a.rel='noopener';a.textContent='Unduh video sekarang';a.style='display:inline-block;margin-top:10px;color:#cba7ff';statusBox.innerHTML='';const b=document.createElement('strong');b.textContent='URL file video terdeteksi';const p=document.createElement('div');p.textContent='Jika server mengizinkan unduhan lintas situs, tombol berikut akan menyimpan file.';statusBox.append(b,p,a);statusBox.classList.add('show');return;
+ }
+ show('Tautan web terdeteksi','URL ini bukan link TikTok atau URL file video yang dikenali. Coba gunakan URL MP4 langsung jika kamu memiliki izin untuk mengunduhnya.',u.href);
+});
+document.getElementById('paste').addEventListener('click',async()=>{try{input.value=await navigator.clipboard.readText();show('Link ditempel','Sekarang tekan “Periksa link”.')}catch{show('Clipboard tidak bisa diakses','Tekan lama kolom tautan lalu pilih Tempel.')}});
+document.getElementById('clear').addEventListener('click',()=>{input.value='';statusBox.classList.remove('show');statusBox.textContent='';input.focus()});
+input.addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('check').click()});
+</script>
+</body>
+</html>
